@@ -1,0 +1,31 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn clamp(x: u32, lo: u32, hi: u32) -> u32
+    requires { lo ≤ hi }
+    ensures inside { (lo ≤ result) × (result ≤ hi) }
+    ensures same { lo ≤ x → x ≤ hi → result ≡ x }
+{
+    if x < lo { lo } else if x > hi { hi } else { x }
+}
+
+#[total]
+pub fn midpoint(a: u32, b: u32) -> u32
+    requires { a ≤ b }
+    ensures { (a ≤ result) × (result ≤ b) }
+{
+    a + (b - a) / 2
+}
+
+#[total]
+pub fn count_below(items: &[u32], limit: u32) -> usize
+    ensures { result ≡ specs.count limit items.now }
+{
+    let mut count = 0;
+    for &x in items {
+        if x < limit {
+            count += 1;
+        }
+    }
+    count
+}
